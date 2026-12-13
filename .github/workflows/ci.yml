@@ -17,23 +17,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # ----------------------------------------
-      # 1. Checkout
-      # ----------------------------------------
+    
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # ----------------------------------------
-      # 2. Node.js
-      # ----------------------------------------
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # ----------------------------------------
-      # 3. Backend build
-      # ----------------------------------------
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
@@ -42,16 +34,10 @@ jobs:
         working-directory: backend
         run: npm run build
 
-      # ----------------------------------------
-      # 4. Frontend dependencies
-      # ----------------------------------------
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
 
-      # ----------------------------------------
-      # 5. Verify frontend GitHub secrets
-      # ----------------------------------------
       - name: Verify frontend secrets
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
@@ -70,18 +56,12 @@ jobs:
           echo "VITE_GOOGLE_CLIENT_ID = SET"
           echo "VITE_API_URL = $VITE_API_URL"
 
-      # ----------------------------------------
-      # 6. Build backend Docker image
-      # ----------------------------------------
       - name: Build backend Docker image
         run: |
           docker build \
             -t cozy-loops-backend \
             ./backend
 
-      # ----------------------------------------
-      # 7. Build frontend Docker image
-      # ----------------------------------------
       - name: Build frontend Docker image
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
@@ -93,56 +73,35 @@ jobs:
             -t cozy-loops-frontend \
             ./frontend
 
-      # ----------------------------------------
-      # 8. AWS credentials
-      # ----------------------------------------
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::753523293777:role/CozyLoopsGitHubActionsRole
           aws-region: eu-north-1
 
-      # ----------------------------------------
-      # 9. Login to ECR
-      # ----------------------------------------
       - name: Login to Amazon ECR
         uses: aws-actions/amazon-ecr-login@v2
 
-      # ----------------------------------------
-      # 10. Tag backend image
-      # ----------------------------------------
       - name: Tag backend image
         run: |
           docker tag cozy-loops-backend:latest \
             753523293777.dkr.ecr.eu-north-1.amazonaws.com/cozy-loops-backend:latest
 
-      # ----------------------------------------
-      # 11. Tag frontend image
-      # ----------------------------------------
       - name: Tag frontend image
         run: |
           docker tag cozy-loops-frontend:latest \
             753523293777.dkr.ecr.eu-north-1.amazonaws.com/cozy-loops-frontend:latest
 
-      # ----------------------------------------
-      # 12. Push backend image
-      # ----------------------------------------
       - name: Push backend image
         run: |
           docker push \
             753523293777.dkr.ecr.eu-north-1.amazonaws.com/cozy-loops-backend:latest
 
-      # ----------------------------------------
-      # 13. Push frontend image
-      # ----------------------------------------
       - name: Push frontend image
         run: |
           docker push \
             753523293777.dkr.ecr.eu-north-1.amazonaws.com/cozy-loops-frontend:latest
 
-      # ----------------------------------------
-      # 14. Deploy to EC2 through SSM
-      # ----------------------------------------
       - name: Deploy to EC2
         shell: bash
         run: |
@@ -243,9 +202,6 @@ jobs:
             exit 1
           fi
 
-      # ----------------------------------------
-      # 15. Verify production
-      # ----------------------------------------
       - name: Verify production deployment
         run: |
           echo "Checking production..."
