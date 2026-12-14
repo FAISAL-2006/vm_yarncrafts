@@ -1,7 +1,7 @@
 services:
 
   backend:
-    image: 753523293777.dkr.ecr.ap-south-1.amazonaws.com/cozy-lab/backend
+    image: 753523293777.dkr.ecr.ap-south-1.amazonaws.com/cozy-lab/backend:v1
     container_name: cozy-loops-backend
     env_file:
       - ./backend/.env
@@ -10,7 +10,7 @@ services:
     restart: always
 
   frontend:
-    image: 753523293777.dkr.ecr.ap-south-1.amazonaws.com/cozy-lab/frontend
+    image: 753523293777.dkr.ecr.ap-south-1.amazonaws.com/cozy-lab/frontend:v1
     container_name: cozy-loops-frontend
     ports:
       - "8080:80"
